@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Release Windows (Téléchargement gratuit)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+      - name: Run test suite
+        shell: pwsh
+        run: python -m unittest discover -s tests -v
+      - name: Generate icon & build Todo96.exe
+        shell: pwsh
+        run: |
+          python make_icon.py
+          python -m PyInstaller --noconfirm --clean Todo96.spec
+      - name: Compute SHA-256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Algorithm SHA256 dist\Todo96.exe).Hash.ToLower()
+          "$hash  Todo96.exe" | Out-File -FilePath dist\Todo96.exe.sha256 -Encoding ascii
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Todo96-windows
+          path: |
+            dist/Todo96.exe
+            dist/Todo96.exe.sha256
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/Todo96.exe dist/Todo96.exe.sha256 `
+            --title "Todo96 ${{ github.ref_name }}" `
+            --generate-notes

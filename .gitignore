@@ -1,0 +1,19 @@
+# Build & packaging
+build/
+dist/
+*.egg-info/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Données utilisateur locales (ne jamais versionner)
+todolist_data.json
+todolist_data.json.tmp
+
+# Fichiers OS / éditeurs
+.DS_Store
+Thumbs.db

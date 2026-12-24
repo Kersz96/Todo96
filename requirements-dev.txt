@@ -1,0 +1,4 @@
+# Dépendances de build uniquement (génération d'icône + exécutable Windows).
+# L'application elle-même ne requiert aucune dépendance externe (Python + Tkinter).
+pillow>=10.0.0
+pyinstaller>=6.0.0

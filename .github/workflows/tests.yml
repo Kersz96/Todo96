@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run unit and UI tests
+        run: python -m unittest discover -s tests -v
+
+  test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Tk & Xvfb
+        run: sudo apt-get update && sudo apt-get install -y python3-tk xvfb
+      - name: Run unit and UI tests
+        run: xvfb-run -a -s "-screen 0 1280x800x24" python -m unittest discover -s tests -v
