@@ -91,7 +91,7 @@ class TestStorage(unittest.TestCase):
             fake_module = Path(tmp) / "app.py"
             fake_module.write_text("", encoding="utf-8")
             resolved = storage.resolve_data_path(frozen=False, module_file=str(fake_module))
-            self.assertEqual(resolved, Path(tmp) / storage.DATA_FILENAME)
+            self.assertEqual(resolved, (Path(tmp) / storage.DATA_FILENAME).resolve())
             self.assertFalse(resolved.exists())
 
 
